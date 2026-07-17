@@ -3,35 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opening listing…</title>
+<title>Buy this record</title>
 <!--
-  Host this on ANY domain that is NOT discogs.com (GitHub Pages, your own site, etc.),
-  then run the server with REDIRECT_BASE pointing at it, e.g.:
-    REDIRECT_BASE="https://yoursite.com/redirect.html" python3 serve.py
-
-  Why: when the Discogs app is installed, phones deep-link discogs.com URLs straight
-  into the app, which ignores the ?format=Vinyl&sort= filters. Bouncing through this
-  page (a non-Discogs domain, redirecting in JavaScript) keeps the phone in its
-  browser so the filters apply. Note: this is the standard trick and works on the
-  vast majority of devices, but a few OS versions may still grab the app — there's
-  no fully guaranteed way to override the OS's link handling.
+  Interstitial "buy" page. Host on any NON-discogs domain (GitHub Pages, etc.) and
+  point the server's REDIRECT_BASE at it. The QR opens this page in the phone's
+  browser; tapping Continue then routes naturally: if the Discogs app is installed
+  it opens there (with the format reminder already seen), otherwise it opens the
+  vinyl-filtered web listing. No attempt to fight the OS's app handling.
 -->
 <style>
-  body { font: 16px/1.5 system-ui, -apple-system, sans-serif;
-         background: #111318; color: #c8ccd2; text-align: center; padding: 3rem 1rem; }
-  a { color: #6ea8fe; }
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: #111318; color: #e6e9ee; display: flex; min-height: 100vh;
+         align-items: center; justify-content: center; padding: 1.5rem; }
+  .card { max-width: 440px; text-align: center; }
+  h1 { font-size: 1.2rem; line-height: 1.35; margin: 0 0 1.1rem; }
+  .warn { background: #1c1f26; border: 1px solid #34302150; border-left: 3px solid #e0c98a;
+          border-radius: 10px; padding: 1rem 1.1rem; margin: 0 0 1.5rem; text-align: left;
+          color: #ecd9a8; font-size: 15px; }
+  p { color: #aab0ba; margin: 0 0 1.6rem; font-size: 15px; }
+  a.btn { display: inline-block; background: #e8e2d4; color: #111318; text-decoration: none;
+          font-weight: 700; padding: .9rem 2.2rem; border-radius: 10px; }
+  a.btn:active { opacity: .85; }
+  .sub { margin-top: 1.2rem; font-size: 13px; color: #6b727c; }
 </style>
 </head>
 <body>
-  <p>Opening the vinyl listings…</p>
-  <p><a id="link" href="#">Tap here if it doesn't open automatically</a></p>
+  <div class="card">
+    <h1>You're about to head to Discogs to buy this record</h1>
+    <div class="warn">
+      Heads up — if the Discogs <b>app</b> opens, it may show every format (CD, cassette, etc.).
+      Make sure the copy you buy is the <b>vinyl</b> pressing you actually want.
+    </div>
+    <p>On the web, we've already filtered to vinyl, cheapest first.</p>
+    <a class="btn" id="go" href="#">Continue to Discogs →</a>
+    <div class="sub">You'll be taken to the Discogs marketplace.</div>
+  </div>
 <script>
   var u = new URLSearchParams(location.search).get('u');
-  if (u) {
-    document.getElementById('link').href = u;
-    // Programmatic navigation — does not re-trigger the app's universal link.
-    location.replace(u);
-  }
+  if (u) document.getElementById('go').setAttribute('href', u);
 </script>
 </body>
 </html>
